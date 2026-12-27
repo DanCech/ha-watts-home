@@ -11,7 +11,13 @@ from .api import TokenManager, TokenSet, WattsHomeClient
 from .const import CONF_TOKEN
 from .coordinator import WattsHomeCoordinator, scan_interval
 
-PLATFORMS: list[Platform] = [Platform.CLIMATE, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.CLIMATE,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 type WattsHomeConfigEntry = ConfigEntry[WattsHomeCoordinator]
 

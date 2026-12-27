@@ -161,6 +161,13 @@ class WattsHomeClient:
     async def set_fan_mode(self, device_id: str, fan: str) -> WattsDevice | None:
         return await self.patch_device_settings(device_id, {"Fan": fan})
 
+    async def set_manual_melt(self, device_id: str, melting: bool) -> WattsDevice | None:
+        """Start a timed manual melt, or stop melting. Values come from MeltMan.Enum."""
+        return await self.patch_device_settings(device_id, {"MeltMan": "Melt" if melting else "Stop"})
+
+    async def set_added_melt_time(self, device_id: str, minutes: int) -> WattsDevice | None:
+        return await self.patch_device_settings(device_id, {"MeltAddTime": minutes})
+
     async def set_location_away(self, location_id: str, away: bool) -> WattsLocation | None:
         """PATCH /Location/{id}/State with UpdateAwayStateRequest {awayState: 0 Home | 1 Away}."""
         body = await self.request("PATCH", "Location", location_id, "State", json={"awayState": 1 if away else 0})

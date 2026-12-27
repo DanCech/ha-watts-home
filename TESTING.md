@@ -122,6 +122,9 @@ Layer 3 runs before a release. It changes the real device and restores it afterw
 | CL11 | Offline device | entity unavailable |
 | CL12 | Snowmelt device | no climate entity |
 
+### Snowmelt (`test_snowmelt.py`)
+Redacted 671 capture: readings, wet/dry, offline, manual melt, added melt time and command errors.
+
 ### Sensors and diagnostics (`test_sensor.py`, `test_diagnostics.py`)
 | # | Case | Expectation |
 |---|---|---|

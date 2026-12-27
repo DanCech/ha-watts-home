@@ -137,6 +137,9 @@ class WattsDevice:
         # The API's isConnected flag, else the app's rule (ThermostatBase.IsOffline => Data.Schedule == null)
         if self.is_connected is False:
             return True
+        if self.is_snowmelt:
+            # Snowmelt controls never report a Schedule, so the thermostat rule would always say offline.
+            return not self.data
         return ci_get(self.data, "Schedule") is None
 
     @property
@@ -265,3 +268,34 @@ class WattsDevice:
                     if value is not None:
                         return value
         return self.sensor_value("Room") or self.sensor_value("Floor")
+
+    # snowmelt ---------------------------------------------------------------
+    @property
+    def surface_wet(self) -> bool | None:
+        """Snow/ice sensor: True when wet, False when dry, None when absent, faulted or not reported.
+
+        Snowmelt controls report Sensors.Water.Val as text. "Dry" is confirmed on a 671; "Wet" is assumed.
+        """
+        water = ci_path(self.data, "Sensors", "Water")
+        if not self.is_snowmelt or ci_get(water, "Status") != SENSOR_OK:
+            return None
+        return {"wet": True, "dry": False}.get(str(ci_get(water, "Val")).lower())
+
+    def setting_active(self, key: str) -> bool:
+        """Whether the device offers a setting ({"Active": 1, "Val": ...})."""
+        return bool(ci_path(self.data, key, "Active"))
+
+    @property
+    def manual_melt(self) -> bool | None:
+        value = ci_path(self.data, "MeltMan", "Val")
+        return None if value is None else str(value).lower() == "melt"
+
+    @property
+    def added_melt_time(self) -> float | None:
+        """Minutes of melting after the snow/ice sensor dries."""
+        return _num(ci_path(self.data, "MeltAddTime", "Val"))
+
+    @property
+    def added_melt_time_range(self) -> tuple[float | None, float | None]:
+        setting = ci_get(self.data, "MeltAddTime")
+        return _num(ci_get(setting, "Min")), _num(ci_get(setting, "Max"))

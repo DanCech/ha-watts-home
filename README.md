@@ -18,6 +18,7 @@ SunStat, tekmar and Watts floor-heating thermostats, setpoint controls and snowm
 - Setpoint changes behave like the app: with the device schedule **on**, a change is a temporary hold.
   With the schedule **off**, it becomes the new setpoint.
 - **Sensors** for each connected probe (room, floor, outdoor, slab, water) and humidity.
+- **Snowmelt controls**: state, wet/dry snow sensor, manual melt switch and added melt time.
 - **Diagnostics** download with the raw device data (sign-in tokens and your address are removed).
 - Polls the Watts cloud every 120 seconds by default. No local or Bluetooth control: the devices only talk to the cloud.
 
@@ -29,7 +30,7 @@ SunStat, tekmar and Watts floor-heating thermostats, setpoint controls and snowm
 | SunStat / SunStat Gen IV / SunStat Baseboard | Should work (same data format as Core Plus); untested |
 | tekmar 561 / 562 / 563 / 564 thermostats | Should work; untested |
 | tekmar Setpoint Control 170 | Climate + water temperature; untested |
-| tekmar Snowmelt 670 / 671 | Sensors only so far |
+| tekmar Snowmelt 670 / 671 | 671 tested for reading (SunTouch ProMelt Smart Controller). Melt start/stop and added melt time are untested on hardware |
 
 If you have one of the untested devices, open an issue with a **diagnostics download** attached
 (Settings → Devices & services → Watts Home → ⋮ → Download diagnostics).
@@ -107,7 +108,7 @@ tests_live/       opt-in tests against the real cloud
 
 ## Known gaps
 
-- Location home/away (the client supports it; no entity yet), schedule editing, snowmelt controls,
+- Location home/away (the client supports it; no entity yet), schedule editing,
   demand-response opt-out, energy usage sensors.
 - Brand icon not yet submitted to `home-assistant/brands`.
 

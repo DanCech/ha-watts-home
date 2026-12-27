@@ -208,4 +208,4 @@ async def test_i7_device_offline_at_startup_gets_entities_when_it_returns(
     # Later polls must not add the same entities twice.
     await _tick(hass, freezer, UPDATE_INTERVAL)
     assert len(hass.states.async_entity_ids("climate")) == 3
-    assert len(hass.states.async_entity_ids("sensor")) == 8
+    assert len(hass.states.async_entity_ids("sensor")) == 9
