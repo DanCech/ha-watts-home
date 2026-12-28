@@ -30,7 +30,7 @@ SunStat, tekmar and Watts floor-heating thermostats, setpoint controls and snowm
 | SunStat / SunStat Gen IV / SunStat Baseboard | Should work (same data format as Core Plus); untested |
 | tekmar 561 / 562 / 563 / 564 thermostats | Should work; untested |
 | tekmar Setpoint Control 170 | Climate + water temperature; untested |
-| tekmar Snowmelt 670 / 671 | 671 tested for reading (SunTouch ProMelt Smart Controller). Melt start/stop and added melt time are untested on hardware |
+| tekmar Snowmelt 670 / 671 | 671 tested on real hardware (SunTouch ProMelt Smart Controller): readings, melt start/stop, added melt time. 670 untested |
 
 If you have one of the untested devices, open an issue with a **diagnostics download** attached
 (Settings → Devices & services → Watts Home → ⋮ → Download diagnostics).
