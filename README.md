@@ -18,7 +18,8 @@ SunStat, tekmar and Watts floor-heating thermostats, setpoint controls and snowm
 - Setpoint changes behave like the app: with the device schedule **on**, a change is a temporary hold.
   With the schedule **off**, it becomes the new setpoint.
 - **Sensors** for each connected probe (room, floor, outdoor, slab, water) and humidity.
-- **Snowmelt controls**: state, wet/dry snow sensor, manual melt switch and added melt time.
+- **Snowmelt controls**: state, wet/dry snow sensor, manual melt switch, and the control's settings: melt, idle,
+  storm, warm weather and cold weather temperatures, run times and sensor sensitivity.
 - **Diagnostics** download with the raw device data (sign-in tokens and your address are removed).
 - Polls the Watts cloud every 120 seconds by default. No local or Bluetooth control: the devices only talk to the cloud.
 

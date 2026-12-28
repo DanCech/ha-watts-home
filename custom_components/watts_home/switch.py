@@ -1,10 +1,12 @@
-"""Manual melt on snowmelt controls."""
+"""Manual melt and on/off settings on snowmelt controls."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
-from homeassistant.components.switch import SwitchEntity
+from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -12,47 +14,84 @@ from . import WattsHomeConfigEntry
 from .entity import WattsHomeEntity
 
 
+@dataclass(frozen=True, kw_only=True)
+class WattsSwitchDescription(SwitchEntityDescription):
+    setting: str
+    on_value: str = "On"
+    off_value: str = "Off"
+
+
+SWITCHES = (
+    # On starts a manual melt, which the control ends by itself after its Manual melt time. This follows
+    # the manual setting only. Use the State sensor to see automatic melting.
+    WattsSwitchDescription(
+        key="manual_melt",
+        name="Manual melt",
+        icon="mdi:snowflake-melt",
+        setting="MeltMan",
+        on_value="Melt",
+        off_value="Stop",
+    ),
+    WattsSwitchDescription(
+        key="storm", name="Storm preheat", setting="StormEnable", entity_category=EntityCategory.CONFIG
+    ),
+    WattsSwitchDescription(key="idling", name="Idling", setting="IdleEnable", entity_category=EntityCategory.CONFIG),
+    WattsSwitchDescription(
+        key="cold_weather_cutoff_enabled",
+        name="Cold weather cutoff",
+        setting="CWCOEnable",
+        entity_category=EntityCategory.CONFIG,
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: WattsHomeConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    known: set[str] = set()
+    known: set[tuple[str, str]] = set()
 
     @callback
     def _add_new() -> None:
-        # Checked on every poll, so a device that was offline at startup gets its entity when it returns.
-        new = [
-            device_id
-            for device_id, device in coordinator.data.devices.items()
-            if device_id not in known and device.is_snowmelt and device.setting_active("MeltMan")
-        ]
-        if new:
-            known.update(new)
-            async_add_entities(WattsManualMeltSwitch(coordinator, device_id) for device_id in new)
+        # Checked on every poll, so a device that was offline at startup gets its entities when it returns.
+        entities = []
+        for device_id, device in coordinator.data.devices.items():
+            if not device.is_snowmelt:
+                continue
+            for description in SWITCHES:
+                if (device_id, description.key) not in known and device.setting_value(description.setting) is not None:
+                    known.add((device_id, description.key))
+                    entities.append(WattsSettingSwitch(coordinator, device_id, description))
+        if entities:
+            async_add_entities(entities)
 
     _add_new()
     entry.async_on_unload(coordinator.async_add_listener(_add_new))
 
 
-class WattsManualMeltSwitch(WattsHomeEntity, SwitchEntity):
-    """On starts a manual melt. The control ends it by itself after its own Manual Melt Time.
+class WattsSettingSwitch(WattsHomeEntity, SwitchEntity):
+    entity_description: WattsSwitchDescription
 
-    This follows the manual setting only. Use the State sensor to see automatic melting.
-    """
-
-    _attr_name = "Manual melt"
-    _attr_icon = "mdi:snowflake-melt"
-
-    def __init__(self, coordinator, device_id: str) -> None:
+    def __init__(self, coordinator, device_id: str, description: WattsSwitchDescription) -> None:
         super().__init__(coordinator, device_id)
-        self._attr_unique_id = f"{device_id}_manual_melt"
+        self.entity_description = description
+        self._attr_unique_id = f"{device_id}_{description.key}"
+
+    @property
+    def available(self) -> bool:
+        # The control marks a setting inactive when it doesn't apply, e.g. the idle temperature while idling is off.
+        return super().available and self.device.setting_active(self.entity_description.setting)
 
     @property
     def is_on(self) -> bool | None:
-        return self.device.manual_melt
+        value = self.device.setting_value(self.entity_description.setting)
+        return None if value is None else str(value).lower() == self.entity_description.on_value.lower()
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self._run(self.coordinator.client.set_manual_melt(self._device_id, True))
+        await self._send(self.entity_description.on_value)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self._run(self.coordinator.client.set_manual_melt(self._device_id, False))
+        await self._send(self.entity_description.off_value)
+
+    async def _send(self, value: str) -> None:
+        await self._run(self.coordinator.client.set_setting(self._device_id, self.entity_description.setting, value))

@@ -42,8 +42,28 @@ async def test_reads(hass: HomeAssistant, init_integration):
 
 
 async def test_thermostats_get_no_snowmelt_entities(hass: HomeAssistant, init_integration):
-    for domain in ("switch", "number", "binary_sensor"):
-        assert len(hass.states.async_entity_ids(domain)) == 1
+    for domain, count in {"switch": 4, "number": 8, "select": 2, "binary_sensor": 1}.items():
+        assert len(hass.states.async_entity_ids(domain)) == count
+
+
+async def test_settings_read(hass: HomeAssistant, init_integration):
+    for entity_id, value in {
+        "number.balcony_melt_temperature": "40.0",
+        "number.balcony_storm_temperature": "30.0",
+        "number.balcony_cold_weather_cutoff_temperature": "5.0",
+        "number.balcony_manual_melt_time": "240.0",
+        "number.balcony_storm_run_time": "480.0",
+        "number.balcony_idle_temperature": "unavailable",  # idling is off
+        "number.balcony_warm_weather_shutdown_temperature": "unavailable",  # Auto
+        "switch.balcony_storm_preheat": "on",
+        "switch.balcony_idling": "off",
+        "switch.balcony_cold_weather_cutoff": "on",
+        "select.balcony_snow_sensor_sensitivity": "Auto",
+        "select.balcony_warm_weather_shutdown": "Auto",
+    }.items():
+        assert hass.states.get(entity_id).state == value, entity_id
+    melt = hass.states.get("number.balcony_melt_temperature").attributes
+    assert (melt["min"], melt["max"], melt["step"], melt["unit_of_measurement"]) == (32, 95, 1, "°F")
 
 
 async def test_wet_faulted_and_unknown_text(hass: HomeAssistant, init_integration, mock_api):
@@ -74,9 +94,21 @@ async def test_commands(hass: HomeAssistant, init_integration, mock_api):
         ("switch", "turn_on", {"entity_id": SWITCH}, {"MeltMan": "Melt"}, "on"),
         ("switch", "turn_off", {"entity_id": SWITCH}, {"MeltMan": "Stop"}, "off"),
         ("number", "set_value", {"entity_id": NUMBER, "value": 180}, {"MeltAddTime": 180}, "180.0"),
+        ("number", "set_value", {"entity_id": "number.balcony_melt_temperature", "value": 42}, {"Melt": 42}, "42.0"),
+        ("switch", "turn_off", {"entity_id": "switch.balcony_storm_preheat"}, {"StormEnable": "Off"}, "off"),
+        ("switch", "turn_on", {"entity_id": "switch.balcony_idling"}, {"IdleEnable": "On"}, "on"),
+        (
+            "select",
+            "select_option",
+            {"entity_id": "select.balcony_snow_sensor_sensitivity", "option": "+1"},
+            {"Sensitivity": "+1"},
+            "+1",
+        ),
     ):
         await hass.services.async_call(domain, service, data, blocking=True)
         assert mock_api.patch_device_settings.call_args.args[1:] == ("dev-snow-671", settings)
+        sent = mock_api.patch_device_settings.call_args.args[2]
+        assert all(not isinstance(v, float) for v in sent.values())
         assert hass.states.get(data["entity_id"]).state == state
 
 

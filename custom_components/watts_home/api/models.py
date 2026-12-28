@@ -285,17 +285,18 @@ class WattsDevice:
         """Whether the device offers a setting ({"Active": 1, "Val": ...})."""
         return bool(ci_path(self.data, key, "Active"))
 
-    @property
-    def manual_melt(self) -> bool | None:
-        value = ci_path(self.data, "MeltMan", "Val")
-        return None if value is None else str(value).lower() == "melt"
+    def setting_value(self, key: str) -> Any:
+        return ci_path(self.data, key, "Val")
 
-    @property
-    def added_melt_time(self) -> float | None:
-        """Minutes of melting after the snow/ice sensor dries."""
-        return _num(ci_path(self.data, "MeltAddTime", "Val"))
+    def setting_number(self, key: str) -> float | None:
+        return _num(self.setting_value(key))
 
-    @property
-    def added_melt_time_range(self) -> tuple[float | None, float | None]:
-        setting = ci_get(self.data, "MeltAddTime")
+    def setting_range(self, key: str) -> tuple[float | None, float | None]:
+        setting = ci_get(self.data, key)
         return _num(ci_get(setting, "Min")), _num(ci_get(setting, "Max"))
+
+    def setting_step(self, key: str) -> float | None:
+        return _num(ci_path(self.data, key, "Steps"))
+
+    def setting_options(self, key: str) -> list[str]:
+        return list(ci_path(self.data, key, "Enum") or [])
