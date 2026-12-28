@@ -40,5 +40,6 @@ class WattsHomeEntity(CoordinatorEntity[WattsHomeCoordinator]):
             updated = await coro
         except WattsHomeError as err:
             raise HomeAssistantError(f"Watts Home command failed: {err}") from err
+        self.coordinator.poll_faster()
         self.coordinator.apply_device_update(updated)
         await self.coordinator.async_request_refresh()

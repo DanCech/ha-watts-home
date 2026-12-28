@@ -46,7 +46,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: WattsHomeConfigEntr
     if new != coordinator.base_interval:
         coordinator.base_interval = new
         if not coordinator.failures:
-            coordinator.update_interval = new
+            coordinator.update_interval = coordinator.normal_interval
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WattsHomeConfigEntry) -> bool:

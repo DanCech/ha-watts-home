@@ -70,6 +70,8 @@ The integration tries to look like one more phone running the Watts app, not a s
   plus a token refresh roughly every 15 minutes.
 - **Interval:** 120 s by default, the same as the app's home screen. Change it under
   Settings → Devices & services → Watts Home → **Configure** (60–600 s).
+- **After a change** made from Home Assistant, it polls every 30 s for 5 minutes, like the app does with a device
+  screen open, then returns to the normal interval. Failures still back off.
 - **Changes** (temperature, mode, fan) send one `PATCH` and then refresh once. Home Assistant spaces
   those refreshes at least 10 s apart.
 - **Backoff:** when Watts is down or slow, the interval doubles after each failure up to 15 minutes.
