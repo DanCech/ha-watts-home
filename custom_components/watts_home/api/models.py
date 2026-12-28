@@ -274,7 +274,7 @@ class WattsDevice:
     def surface_wet(self) -> bool | None:
         """Snow/ice sensor: True when wet, False when dry, None when absent, faulted or not reported.
 
-        Snowmelt controls report Sensors.Water.Val as text. "Dry" is confirmed on a 671; "Wet" is assumed.
+        Snowmelt controls report Sensors.Water.Val as text ("Wet" / "Dry", seen on a 671).
         """
         water = ci_path(self.data, "Sensors", "Water")
         if not self.is_snowmelt or ci_get(water, "Status") != SENSOR_OK:
