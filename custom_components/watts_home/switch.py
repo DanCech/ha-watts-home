@@ -22,8 +22,9 @@ class WattsSwitchDescription(SwitchEntityDescription):
 
 
 SWITCHES = (
-    # On starts a manual melt, which the control ends by itself after its Manual melt time. This follows
-    # the manual setting only. Use the State sensor to see automatic melting. After a manual stop, the control
+    # On starts a manual melt, which the control ends by itself. That can be well past its Manual melt time: with
+    # a wet snow sensor, a 671 kept melting until the sensor dried, plus its Added melt time. This follows the
+    # manual setting only. Use the State sensor to see automatic melting. After a manual stop, the control
     # won't start automatically until its snow sensor has dried (State has substate "Stop" meanwhile).
     WattsSwitchDescription(
         key="manual_melt",
